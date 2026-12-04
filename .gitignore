@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+flask.log
+
+signing/private_key.bin
+signing/certificate_backup.sig
+
+verification_history.db
+signing/certificate.sigcd
+portal/app_backup.py
+portal/secure_app.py
+portal/static/css/style.csso

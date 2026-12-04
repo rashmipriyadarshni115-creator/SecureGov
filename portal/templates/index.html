@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureGov | Post-Quantum Document Security</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .recent-activity-section {
+            padding: 60px 8%;
+            background: #f1f5fb;
+        }
+
+        .recent-activity-section h2 {
+            text-align: center;
+            color: #102a43;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .recent-subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .recent-activity-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            box-shadow: 0 5px 20px rgba(16, 42, 67, 0.06);
+            overflow-x: auto;
+        }
+
+        .recent-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .recent-table th {
+            background: #edf3f9;
+            color: #102a43;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .recent-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e5edf5;
+            color: #526477;
+        }
+
+        .recent-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .recent-badge {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .recent-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .recent-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .no-records {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        .view-history-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #1677b8;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .view-history-link:hover {
+            color: #102a43;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navigation Bar -->
+<nav class="navbar">
+    <div class="logo">SecureGov</div>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="#verify">Verify Document</a>
+        <a href="/history">Verification History</a>
+        <a href="#about">About</a>
+        <a href="#architecture">Architecture</a>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero">
+    <h1>Post-Quantum Secure Document Verification</h1>
+
+    <p>
+        Protecting digital document integrity through
+        advanced cryptographic technologies.
+    </p>
+</section>
+
+<!-- Document Verification -->
+<div class="container">
+
+    <section class="card" id="verify">
+
+        <h2>Certificate Verification</h2>
+
+        <p>
+            Upload a PDF document to check its digital signature
+            using our ML-DSA-65 verification system.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="upload-box">
+
+                <h3>Upload Your PDF Document</h3>
+
+                <input
+                    type="file"
+                    name="pdf"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+                <br>
+
+                <button type="submit">
+                    Verify Document
+                </button>
+
+            </div>
+
+        </form>
+
+        {% if result %}
+        <div class="result {{ status }}">
+            {{ result }}
+        </div>
+        {% endif %}
+
+    </section>
+
+</div>
+
+<!-- Workflow Section -->
+<section class="workflow-section">
+
+    <h2>How SecureGov Works</h2>
+
+    <p class="workflow-subtitle">
+        A simple process for secure digital document verification.
+    </p>
+
+    <div class="workflow-container">
+
+        <div class="workflow-step">
+            <h3>01</h3>
+            <h4>Upload Document</h4>
+            <p>Select and upload your PDF certificate.</p>
+        </div>
+
+        <div class="workflow-step">
+            <h3>02</h3>
+            <h4>Generate Hash</h4>
+            <p>SHA3-256 generates the document fingerprint.</p>
+        </div>
+
+        <div class="workflow-step">
+            <h3>03</h3>
+            <h4>Verify Signature</h4>
+            <p>ML-DSA-65 checks the digital signature.</p>
+        </div>
+
+        <div class="workflow-step">
+            <h3>04</h3>
+            <h4>View Result</h4>
+            <p>View the document verification result.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Statistics Section -->
+<section class="stats-section">
+
+    <h2>Verification Statistics</h2>
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>{{ total }}</h3>
+            <p>Total Documents</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ successful }}</h3>
+            <p>Successful</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ failed }}</h3>
+            <p>Failed</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>
+                {% if total > 0 %}
+                    {{ "%.1f"|format((successful / total) * 100) }}%
+                {% else %}
+                    0%
+                {% endif %}
+            </h3>
+            <p>Success Rate</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Recent Verification Activity -->
+<section class="recent-activity-section">
+
+    <h2>Recent Verification Activity</h2>
+
+    <p class="recent-subtitle">
+        Latest document verification records
+    </p>
+
+    <div class="recent-activity-card">
+
+        {% if recent_records %}
+
+        <table class="recent-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Document Name</th>
+                    <th>Verification Status</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in recent_records %}
+
+                <tr>
+                    <td>{{ record['id'] }}</td>
+
+                    <td>{{ record['filename'] }}</td>
+
+                    <td>
+                        {% if record['result'].startswith('SUCCESS') %}
+                            <span class="recent-badge recent-success">
+                                Verified
+                            </span>
+                        {% else %}
+                            <span class="recent-badge recent-failed">
+                                Failed
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ record['verified_at'] }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <p class="no-records">
+            No verification activity available yet.
+        </p>
+
+        {% endif %}
+
+        <a href="/history" class="view-history-link">
+            View All Records →
+        </a>
+
+    </div>
+
+</section>
+
+<!-- Security Features -->
+<div class="container">
+
+    <section class="card">
+
+        <h2>Our Security Features</h2>
+
+        <div class="workflow-container">
+
+            <div class="workflow-step">
+                <h3>🔐</h3>
+                <h4>Document Integrity</h4>
+                <p>Detects unauthorized document modifications.</p>
+            </div>
+
+            <div class="workflow-step">
+                <h3>🛡️</h3>
+                <h4>Post-Quantum Security</h4>
+                <p>Demonstrates quantum-resistant cryptography.</p>
+            </div>
+
+            <div class="workflow-step">
+                <h3>✍️</h3>
+                <h4>Digital Verification</h4>
+                <p>Verifies document signatures using ML-DSA-65.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<!-- Cryptographic Technologies -->
+<section class="crypto-section">
+
+    <h2>Advanced Security Technologies</h2>
+
+    <p class="crypto-subtitle">
+        SecureGov combines modern cryptographic algorithms
+        to demonstrate post-quantum document security.
+    </p>
+
+    <div class="crypto-container">
+
+        <div class="crypto-card">
+            <div class="crypto-icon">🔐</div>
+            <h3>ML-KEM-768</h3>
+            <span>Key Encapsulation</span>
+            <p>Demonstrates post-quantum secure key establishment.</p>
+        </div>
+
+        <div class="crypto-card">
+            <div class="crypto-icon">✍️</div>
+            <h3>ML-DSA-65</h3>
+            <span>Digital Signatures</span>
+            <p>Verifies digital signatures and detects document modifications.</p>
+        </div>
+
+        <div class="crypto-card">
+            <div class="crypto-icon">🛡️</div>
+            <h3>SHA3-256</h3>
+            <span>Cryptographic Hashing</span>
+            <p>Generates a unique cryptographic fingerprint of PDF documents.</p>
+        </div>
+
+        <div class="crypto-card">
+            <div class="crypto-icon">🔒</div>
+            <h3>AES-256-GCM</h3>
+            <span>Authenticated Encryption</span>
+            <p>Provides confidentiality and integrity in hybrid encryption.</p>
+        </div>
+
+        <div class="crypto-card">
+            <div class="crypto-icon">🔑</div>
+            <h3>X25519</h3>
+            <span>Key Exchange</span>
+            <p>Demonstrates classical key exchange in hybrid encryption.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Security Notice -->
+<section class="security-notice">
+
+    <h2>⚠️ Security & Verification Notice</h2>
+
+    <p>
+        SecureGov is an academic demonstration prototype.
+        It verifies PDF documents signed using this project's
+        own ML-DSA-65 private key. It does not provide official
+        government document verification or Aadhaar authentication.
+    </p>
+
+</section>
+
+<!-- About Section -->
+<section class="about-section" id="about">
+
+    <div class="about-content">
+
+        <span class="about-tag">ABOUT OUR PROJECT</span>
+
+        <h2>
+            Building Trust Through<br>
+            <span>Post-Quantum Security</span>
+        </h2>
+
+        <p class="about-intro">
+            SecureGov is an academic demonstration project
+            focused on strengthening digital document security
+            through modern cryptographic technologies.
+        </p>
+
+        <p>
+            The platform demonstrates how post-quantum digital
+            signatures and cryptographic hashing can help protect
+            the integrity and authenticity of digital documents.
+            Users can upload PDF files and verify whether they
+            match documents signed using this project's
+            cryptographic keys.
+        </p>
+
+        <div class="about-highlights">
+
+            <div class="about-item">
+                <h3>01</h3>
+                <h4>Document Integrity</h4>
+                <p>Detects unauthorized modifications in PDF files.</p>
+            </div>
+
+            <div class="about-item">
+                <h3>02</h3>
+                <h4>Post-Quantum Security</h4>
+                <p>Demonstrates modern quantum-resistant algorithms.</p>
+            </div>
+
+            <div class="about-item">
+                <h3>03</h3>
+                <h4>Digital Verification</h4>
+                <p>Validates digital signatures using ML-DSA-65.</p>
+            </div>
+
+        </div>
+
+        <div class="about-footer">
+            <strong>SecureGov</strong>
+            <span>Academic Demonstration Prototype</span>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- System Architecture -->
+<section class="architecture-section" id="architecture">
+
+    <h2>System Architecture</h2>
+
+    <p class="architecture-subtitle">
+        SecureGov follows a multi-layer post-quantum document
+        verification workflow.
+    </p>
+
+    <div class="architecture-flow">
+
+        <div class="architecture-box">
+            <h3>01. User</h3>
+            <p>Uploads a PDF document.</p>
+        </div>
+
+        <div class="architecture-arrow">↓</div>
+
+        <div class="architecture-box">
+            <h3>02. Flask Web Portal</h3>
+            <p>Receives and processes the document.</p>
+        </div>
+
+        <div class="architecture-arrow">↓</div>
+
+        <div class="architecture-box">
+            <h3>03. SHA3-256</h3>
+            <p>Generates a document hash.</p>
+        </div>
+
+        <div class="architecture-arrow">↓</div>
+
+        <div class="architecture-box">
+            <h3>04. ML-DSA-65</h3>
+            <p>Verifies the digital signature.</p>
+        </div>
+
+        <div class="architecture-arrow">↓</div>
+
+        <div class="architecture-box">
+            <h3>05. Verification Result</h3>
+            <p>Displays valid or invalid signature status.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+
+    <p>© 2026 SecureGov | Post-Quantum E-Governance Security Project</p>
+
+    <p>Academic Demonstration Prototype</p>
+
+</footer>
+
+</body>
+</html>

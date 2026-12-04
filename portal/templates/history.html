@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verification Dashboard | SecureGov</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .history-dashboard {
+            padding: 55px 8%;
+        }
+
+        .history-heading {
+            margin-bottom: 30px;
+        }
+
+        .history-heading h2 {
+            color: #102a43;
+            font-size: 27px;
+        }
+
+        .history-heading p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .history-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .history-stat {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #dce5ef;
+            box-shadow: 0 5px 18px rgba(16, 42, 67, 0.06);
+        }
+
+        .history-stat h3 {
+            color: #1677b8;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .history-stat p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .history-table-card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(16, 42, 67, 0.06);
+            overflow-x: auto;
+        }
+
+        .history-table-card h2 {
+            color: #102a43;
+            margin-bottom: 22px;
+        }
+
+        .history-table-card table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .history-table-card th {
+            background: #edf3f9;
+            color: #102a43;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .history-table-card td {
+            padding: 15px;
+            border-bottom: 1px solid #e5edf5;
+            color: #526477;
+        }
+
+        .history-table-card tr:hover {
+            background: #f8fafc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .success-badge {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .failed-badge {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #1677b8;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        @media (max-width: 800px) {
+            .history-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .history-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .history-table-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">SecureGov</div>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/history">Verification History</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Verification Dashboard</h1>
+    <p>Monitor your post-quantum document verification activity.</p>
+</section>
+
+<section class="history-dashboard">
+
+    <div class="history-heading">
+        <h2>Dashboard Overview</h2>
+        <p>Summary of document verification activities.</p>
+    </div>
+
+    <div class="history-stats">
+
+        <div class="history-stat">
+            <h3>{{ total }}</h3>
+            <p>Total Documents</p>
+        </div>
+
+        <div class="history-stat">
+            <h3>{{ successful }}</h3>
+            <p>Successful</p>
+        </div>
+
+        <div class="history-stat">
+            <h3>{{ failed }}</h3>
+            <p>Failed</p>
+        </div>
+
+        <div class="history-stat">
+            <h3>
+                {% if total > 0 %}
+                    {{ "%.1f"|format((successful / total) * 100) }}%
+                {% else %}
+                    0%
+                {% endif %}
+            </h3>
+            <p>Success Rate</p>
+        </div>
+
+    </div>
+
+    <div class="history-table-card">
+
+        <h2>Document Verification Records</h2>
+
+        {% if records %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Document Name</th>
+                    <th>Verification Status</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+                    <td>{{ record['id'] }}</td>
+
+                    <td>{{ record['filename'] }}</td>
+
+                    <td>
+                        {% if record['result'].startswith('SUCCESS') %}
+                            <span class="badge success-badge">
+                                Verified
+                            </span>
+                        {% else %}
+                            <span class="badge failed-badge">
+                                Failed
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ record['verified_at'] }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <p>No verification records available yet.</p>
+
+        {% endif %}
+
+        <a href="/" class="back-link">← Back to Home</a>
+
+    </div>
+
+</section>
+
+<footer class="footer">
+    SecureGov | Post-Quantum E-Governance Security Project
+    <br>
+    Academic Demonstration Prototype
+</footer>
+
+</body>
+</html>
