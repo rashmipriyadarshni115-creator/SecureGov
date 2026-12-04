@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+verification_history.db
+signing/private_key.bin
+portal/app_backup.py
+portal/secure_app.py
