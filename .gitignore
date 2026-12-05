@@ -11,3 +11,4 @@ signing/certificate.sigcd
 portal/app_backup.py
 portal/secure_app.py
 portal/static/css/style.csso
+signing/private_key_base64.txt

@@ -1,6 +1,7 @@
 from pathlib import Path
 import hashlib
 import os
+import base64
 import oqs
 
 from flask import Flask, render_template, request
@@ -209,12 +210,21 @@ def register():
 
                         pdf_hash = hashlib.sha3_256(pdf_data).digest()
 
-                        with open(PRIVATE_KEY_FILE, "rb") as f:
-                            private_key = f.read()
+                        # Read private key
+                        if PRIVATE_KEY_FILE.suffix == ".txt":
+                            private_key = base64.b64decode(
+                                PRIVATE_KEY_FILE.read_text(
+                                    encoding="ascii"
+                                ).strip()
+                            )
+                        else:
+                            private_key = PRIVATE_KEY_FILE.read_bytes()
 
+                        # Read public key
                         with open(PUBLIC_KEY_FILE, "rb") as f:
                             public_key = f.read()
 
+                        # Sign document using ML-DSA-65
                         with oqs.Signature(
                             "ML-DSA-65",
                             secret_key=private_key
@@ -222,6 +232,7 @@ def register():
 
                             signature = signer.sign(pdf_hash)
 
+                        # Save document in registry
                         saved = register_document(
                             secure_filename(pdf.filename),
                             pdf_hash,

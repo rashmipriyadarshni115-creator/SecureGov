@@ -9,3 +9,4 @@ verification_history.db
 signing/private_key.bin
 portal/app_backup.py
 portal/secure_app.py
+signing/private_key_base64.txt
