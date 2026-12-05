@@ -1,542 +1,326 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureGov | Post-Quantum Document Security</title>
 
-    <title>SecureGov | Post-Quantum Document Security</title>
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-
-    <style>
-        .recent-activity-section {
-            padding: 60px 8%;
-            background: #f1f5fb;
-        }
-
-        .recent-activity-section h2 {
-            text-align: center;
-            color: #102a43;
-            font-size: 30px;
-            margin-bottom: 10px;
-        }
-
-        .recent-subtitle {
-            text-align: center;
-            color: #64748b;
-            margin-bottom: 30px;
-        }
-
-        .recent-activity-card {
-            background: white;
-            padding: 30px;
-            border-radius: 14px;
-            border: 1px solid #dce5ef;
-            box-shadow: 0 5px 20px rgba(16, 42, 67, 0.06);
-            overflow-x: auto;
-        }
-
-        .recent-table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 600px;
-        }
-
-        .recent-table th {
-            background: #edf3f9;
-            color: #102a43;
-            padding: 15px;
-            text-align: left;
-        }
-
-        .recent-table td {
-            padding: 15px;
-            border-bottom: 1px solid #e5edf5;
-            color: #526477;
-        }
-
-        .recent-table tr:hover {
-            background: #f8fafc;
-        }
-
-        .recent-badge {
-            display: inline-block;
-            padding: 7px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .recent-success {
-            background: #dcfce7;
-            color: #166534;
-        }
-
-        .recent-failed {
-            background: #fee2e2;
-            color: #991b1b;
-        }
-
-        .no-records {
-            text-align: center;
-            color: #64748b;
-            padding: 20px;
-        }
-
-        .view-history-link {
-            display: inline-block;
-            margin-top: 25px;
-            color: #1677b8;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .view-history-link:hover {
-            color: #102a43;
-        }
-    </style>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Arial,Helvetica,sans-serif;background:#fff;color:#101d3c}
+a{text-decoration:none;color:inherit}
+nav{
+height:74px;background:#07152e;color:white;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 5%;border-bottom:1px solid #243958;
+position:sticky;top:0;z-index:100
+}
+.logo{font-size:27px;font-weight:800;display:flex;align-items:center;gap:10px}
+.logo span{color:#168bff}
+.logo-icon{font-size:31px;color:#42aaff}
+.navlinks{display:flex;gap:32px;align-items:center;font-size:15px}
+.navlinks a{color:#e3eaf7;transition:.2s}
+.navlinks a:hover,.navlinks .active{color:#2698ff}
+.live{color:#16d5a0;font-size:14px}
+.hero{
+min-height:405px;background:radial-gradient(ellipse at 78% 55%,#063c88 0%,#061c48 38%,#061329 78%);
+color:white;display:grid;grid-template-columns:1.2fr 1fr;
+align-items:center;padding:38px 5%;overflow:hidden;position:relative
+}
+.hero:before{
+content:"";position:absolute;inset:0;opacity:.12;
+background-image:linear-gradient(90deg,#258bff 1px,transparent 1px),linear-gradient(#258bff 1px,transparent 1px);
+background-size:55px 55px;mask-image:linear-gradient(90deg,transparent,#000)
+}
+.hero-content{position:relative;z-index:2}
+.badge{
+display:inline-block;padding:12px 19px;border-radius:30px;
+background:#10364b;border:1px solid #176a70;color:#d8f7f3;
+font-size:13px;margin-bottom:15px
+}
+.hero h1{font-size:78px;line-height:1.05;font-weight:800;letter-spacing:-3px}
+.hero h1 span{color:#168bff}
+.hero h2{font-size:27px;margin:8px 0 16px;line-height:1.3}
+.hero p{font-size:19px;line-height:1.5;color:#e0e9fa;max-width:650px}
+.buttons{display:flex;gap:22px;margin-top:25px;flex-wrap:wrap}
+.btn{
+padding:17px 30px;border-radius:40px;font-size:16px;font-weight:700;
+display:inline-flex;align-items:center;gap:10px;transition:.2s
+}
+.btn-primary{background:#0878f9;color:white;box-shadow:0 5px 22px #0878f955}
+.btn-primary:hover{background:#2994ff;transform:translateY(-2px)}
+.btn-outline{border:2px solid #c5d8f5;color:white}
+.btn-outline:hover{background:#ffffff18}
+.hero-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:340px}
+.art-glow{position:absolute;width:340px;height:270px;background:#087bff55;filter:blur(65px);border-radius:50%}
+.art-orbit{
+position:absolute;width:440px;height:115px;border:2px solid #087bff;
+border-radius:50%;transform:rotate(-8deg);box-shadow:0 0 25px #078aff
+}
+.shield{
+position:relative;z-index:2;width:205px;height:235px;
+background:linear-gradient(145deg,#40baff,#0750c9 55%,#062d80);
+clip-path:polygon(50% 0,96% 18%,90% 70%,50% 100%,10% 70%,4% 18%);
+filter:drop-shadow(0 0 20px #158cff);
+display:flex;align-items:center;justify-content:center;
+}
+.shield-inner{
+width:178px;height:207px;clip-path:polygon(50% 0,96% 18%,90% 70%,50% 100%,10% 70%,4% 18%);
+background:linear-gradient(145deg,#1269e8,#031e60);
+display:flex;align-items:center;justify-content:center;font-size:83px;color:white;
+}
+.pdf-card{
+position:absolute;z-index:3;right:6%;top:26%;
+width:105px;height:145px;background:#f1f6ff;color:#1d4d93;
+border-radius:8px;padding:14px 10px;transform:rotate(9deg);
+box-shadow:0 0 25px #158bff88
+}
+.pdf-label{background:#e33449;color:white;padding:5px;text-align:center;font-size:18px;font-weight:bold;margin:14px -10px 12px}
+.pdf-line{height:5px;background:#9cb9e8;margin:8px 0;border-radius:5px}
+.checkmark{
+position:absolute;z-index:4;right:4%;bottom:17%;
+width:57px;height:57px;border-radius:50%;background:#13c99b;
+color:white;font-size:35px;display:grid;place-items:center;
+box-shadow:0 0 25px #13c99b
+}
+.how{
+margin:30px 2.7%;padding:22px 20px;background:#edf4ff;
+border:1px solid #cbdcf5;border-radius:14px;
+display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:18px;align-items:center
+}
+.how-title{border-left:5px solid #1678ed;padding-left:15px}
+.how-title h2{font-size:23px;margin-bottom:8px}
+.how-title p{font-size:14px;color:#35496c}
+.step{display:flex;align-items:flex-start;gap:12px}
+.number{
+background:#0878ef;color:white;width:32px;height:32px;
+border-radius:50%;display:grid;place-items:center;font-weight:bold;flex-shrink:0
+}
+.step-icon{font-size:26px;color:#0878ef}
+.step h3{font-size:16px;margin:7px 0 4px}
+.step p{font-size:14px;color:#425271}
+.section{padding:22px 2.7% 35px}
+.features-layout{display:grid;grid-template-columns:2fr 1fr;gap:30px;align-items:stretch}
+.section-heading{display:flex;align-items:center;gap:13px;margin-bottom:18px}
+.section-heading .icon{font-size:35px;color:#0878ed}
+.section-heading h2{font-size:27px}
+.section-heading p{color:#52617b;font-size:14px;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{
+border:1px solid #e0e6ef;border-radius:15px;padding:20px 12px;
+text-align:center;min-height:120px;box-shadow:0 3px 12px #132b5010;
+background:#fff
+}
+.card .symbol{font-size:31px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:6px}
+.card p{font-size:13px;color:#53617a;line-height:1.4}
+.statistics{
+background:linear-gradient(135deg,#071d4b,#063b91);
+border-radius:17px;padding:24px;color:white;
+box-shadow:0 8px 25px #06275b30
+}
+.statistics h2{font-size:22px;margin-bottom:24px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.stat{text-align:center;padding:10px 5px;border-right:1px solid #8299c2}
+.stat:last-child{border:0}
+.stat-icon{font-size:27px;margin-bottom:8px}
+.stat strong{display:block;font-size:27px;margin-bottom:5px}
+.stat span{font-size:13px;color:#d6e5ff}
+.content-section{padding:35px 5%;background:#f6f9ff}
+.content-section h2{font-size:27px;margin-bottom:18px}
+.verify-box{
+max-width:700px;margin:15px auto;background:white;border:1px solid #dce5f2;
+padding:28px;border-radius:16px;box-shadow:0 5px 20px #0d2d5510
+}
+.verify-box h2{text-align:center;margin-bottom:10px}
+.verify-box p{text-align:center;color:#64728a;margin-bottom:20px}
+.verify-box input{width:100%;padding:14px;border:1px solid #cbd7e8;border-radius:9px;margin-bottom:15px}
+.verify-box button{
+width:100%;padding:14px;border:0;border-radius:9px;
+background:#0878ef;color:white;font-size:16px;font-weight:bold;cursor:pointer
+}
+.result{margin-top:18px;padding:14px;border-radius:9px;text-align:center;font-weight:bold}
+.success{background:#d8f8e9;color:#087d4d}
+.failed,.error{background:#ffe1e1;color:#b42323}
+.table-wrap{overflow-x:auto;background:white;border-radius:12px;padding:15px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e6ebf3;font-size:14px}
+th{background:#edf4ff}
+.tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.tech{background:white;border:1px solid #e0e7f1;padding:20px;border-radius:12px;text-align:center}
+.notice{background:#fff7df;border-left:4px solid #e4a51a;padding:17px;border-radius:8px;margin-top:20px;color:#624a15;line-height:1.6}
+.architecture{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:20px 0}
+.architecture span{padding:13px 18px;background:#e9f2ff;border:1px solid #c7dcfb;border-radius:9px;font-weight:bold}
+footer{background:#07152e;color:#d5e1f5;text-align:center;padding:25px;font-size:14px}
+@media(max-width:900px){
+.navlinks{gap:12px;font-size:13px}.hero h1{font-size:58px}
+.features-layout{grid-template-columns:1fr}.how{grid-template-columns:1fr 1fr}
+}
+@media(max-width:650px){
+nav{height:auto;padding:16px 5%;align-items:flex-start;gap:12px;flex-direction:column}
+.navlinks{flex-wrap:wrap;gap:15px}
+.hero{grid-template-columns:1fr;padding:35px 6%}
+.hero h1{font-size:54px}.hero h2{font-size:21px}.hero p{font-size:16px}
+.hero-art{min-height:270px}.how{grid-template-columns:1fr;margin:18px 4%}
+.cards,.tech-grid{grid-template-columns:repeat(2,1fr)}
+.stat-grid{grid-template-columns:1fr}
+.stat{border-right:0;border-bottom:1px solid #8299c2}
+}
+</style>
 </head>
 
 <body>
 
-<!-- Navigation Bar -->
-<nav class="navbar">
-    <div class="logo">SecureGov</div>
-
-    <div>
-        <a href="/">Home</a>
-        <a href="#verify">Verify Document</a>
-        <a href="/register">Register Document</a>
-        <a href="/history">Verification History</a>
-        <a href="#about">About</a>
-        <a href="#architecture">Architecture</a>
-    </div>
+<nav>
+ <a href="/" class="logo"><span class="logo-icon">⬡</span> Secure<span>Gov</span></a>
+ <div class="navlinks">
+  <a href="/" class="active">⌂ Home</a>
+  <a href="/register">♟ Register Document</a>
+  <a href="#verify">⚙ Verify Document</a>
+  <a href="/history">▦ History</a>
+  <a href="#about">♟ About</a>
+ </div>
+ <div class="live">● Live System</div>
 </nav>
 
-<!-- Hero Section -->
 <section class="hero">
-    <h1>Post-Quantum Secure Document Verification</h1>
+ <div class="hero-content">
+  <div class="badge">🛡️ &nbsp; Post-Quantum Secure Document Verification</div>
+  <h1>Secure<span>Gov</span></h1>
+  <h2>Post-Quantum Secure Document Verification System</h2>
+  <p>Verify the integrity of your PDF documents using cryptographic hashing and post-quantum digital signatures.</p>
+  <div class="buttons">
+   <a href="/register" class="btn btn-primary">▤ &nbsp; Register Document →</a>
+   <a href="#verify" class="btn btn-outline">🛡 &nbsp; Verify Document</a>
+  </div>
+ </div>
 
-    <p>
-        Protecting digital document integrity through
-        advanced cryptographic technologies.
-    </p>
-    <a href="/register" style="
-        display: inline-block;
-        margin-top: 22px;
-        padding: 13px 28px;
-        background: #1677b8;
-        color: white;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: 600;
-    ">Register Document →</a>
+ <div class="hero-art">
+  <div class="art-glow"></div>
+  <div class="art-orbit"></div>
+  <div class="shield"><div class="shield-inner">🔒</div></div>
+  <div class="pdf-card">
+   <div style="font-size:25px;text-align:center">▤</div>
+   <div class="pdf-label">PDF</div>
+   <div class="pdf-line"></div><div class="pdf-line"></div><div class="pdf-line"></div>
+  </div>
+  <div class="checkmark">✓</div>
+ </div>
 </section>
 
-<!-- Document Verification -->
-<div class="container">
-
-    <section class="card" id="verify">
-
-        <h2>Certificate Verification</h2>
-
-        <p>
-            Upload a PDF document to check its digital signature
-            using our ML-DSA-65 verification system.
-        </p>
-
-        <form method="POST" enctype="multipart/form-data">
-
-            <div class="upload-box">
-
-                <h3>Upload Your PDF Document</h3>
-
-                <input
-                    type="file"
-                    name="pdf"
-                    accept=".pdf,application/pdf"
-                    required
-                >
-
-                <br>
-
-                <button type="submit">
-                    Verify Document
-                </button>
-
-            </div>
-
-        </form>
-
-        {% if result %}
-        <div class="result {{ status }}">
-            {{ result }}
-        </div>
-        {% endif %}
-
-    </section>
-
-</div>
-
-<!-- Workflow Section -->
-<section class="workflow-section">
-
-    <h2>How SecureGov Works</h2>
-
-    <p class="workflow-subtitle">
-        A simple process for secure digital document verification.
-    </p>
-
-    <div class="workflow-container">
-
-        <div class="workflow-step">
-            <h3>01</h3>
-            <h4>Upload Document</h4>
-            <p>Select and upload your PDF certificate.</p>
-        </div>
-
-        <div class="workflow-step">
-            <h3>02</h3>
-            <h4>Generate Hash</h4>
-            <p>SHA3-256 generates the document fingerprint.</p>
-        </div>
-
-        <div class="workflow-step">
-            <h3>03</h3>
-            <h4>Verify Signature</h4>
-            <p>ML-DSA-65 checks the digital signature.</p>
-        </div>
-
-        <div class="workflow-step">
-            <h3>04</h3>
-            <h4>View Result</h4>
-            <p>View the document verification result.</p>
-        </div>
-
-    </div>
-
+<section class="how">
+ <div class="how-title">
+  <h2>How It Works?</h2>
+  <p>A simple and secure process in 3 easy steps</p>
+ </div>
+ <div class="step">
+  <div class="number">1</div>
+  <div><div class="step-icon">☁</div><h3>Register Document</h3><p>Upload your PDF file</p></div>
+ </div>
+ <div class="step">
+  <div class="number">2</div>
+  <div><div class="step-icon">🛡️</div><h3>Verify Document</h3><p>Check its integrity</p></div>
+ </div>
+ <div class="step">
+  <div class="number">3</div>
+  <div><div class="step-icon">🟢</div><h3>Get Results</h3><p>View verification status</p></div>
+ </div>
 </section>
 
-<!-- Statistics Section -->
-<section class="stats-section">
+<section class="section">
+ <div class="features-layout">
+  <div>
+   <div class="section-heading">
+    <div class="icon">🛡️</div>
+    <div><h2>Security Features</h2><p>Built with cryptographic technologies for document security</p></div>
+   </div>
+   <div class="cards">
+    <div class="card"><div class="symbol">⚙️</div><h3>SHA3-256 Hashing</h3><p>Cryptographic integrity check</p></div>
+    <div class="card"><div class="symbol">🔐</div><h3>ML-DSA-65 Signatures</h3><p>Post-quantum digital signatures</p></div>
+    <div class="card"><div class="symbol">🗄️</div><h3>Secure Database</h3><p>Track verification history</p></div>
+    <div class="card"><div class="symbol">⚡</div><h3>Fast & Reliable</h3><p>Instant verification results</p></div>
+   </div>
+  </div>
 
-    <h2>Verification Statistics</h2>
-
-    <div class="stats-container">
-
-        <div class="stat-card">
-            <h3>{{ total }}</h3>
-            <p>Total Documents</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>{{ successful }}</h3>
-            <p>Successful</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>{{ failed }}</h3>
-            <p>Failed</p>
-        </div>
-
-        <div class="stat-card">
-            <h3>
-                {% if total > 0 %}
-                    {{ "%.1f"|format((successful / total) * 100) }}%
-                {% else %}
-                    0%
-                {% endif %}
-            </h3>
-            <p>Success Rate</p>
-        </div>
-
-    </div>
-
+  <div class="statistics">
+   <h2>▥ &nbsp; Live Statistics</h2>
+   <div class="stat-grid">
+    <div class="stat"><div class="stat-icon">📄</div><strong>{{ total }}</strong><span>Total Attempts</span></div>
+    <div class="stat"><div class="stat-icon">🛡️</div><strong>{{ successful }}</strong><span>Successful</span></div>
+    <div class="stat"><div class="stat-icon">📊</div><strong>{{ failed }}</strong><span>Failed</span></div>
+   </div>
+  </div>
+ </div>
 </section>
 
-<!-- Recent Verification Activity -->
-<section class="recent-activity-section">
-
-    <h2>Recent Verification Activity</h2>
-
-    <p class="recent-subtitle">
-        Latest document verification records
-    </p>
-
-    <div class="recent-activity-card">
-
-        {% if recent_records %}
-
-        <table class="recent-table">
-
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Document Name</th>
-                    <th>Verification Status</th>
-                    <th>Date & Time</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                {% for record in recent_records %}
-
-                <tr>
-                    <td>{{ record['id'] }}</td>
-
-                    <td>{{ record['filename'] }}</td>
-
-                    <td>
-                        {% if record['result'].startswith('SUCCESS') %}
-                            <span class="recent-badge recent-success">
-                                Verified
-                            </span>
-                        {% else %}
-                            <span class="recent-badge recent-failed">
-                                Failed
-                            </span>
-                        {% endif %}
-                    </td>
-
-                    <td>{{ record['verified_at'] }}</td>
-                </tr>
-
-                {% endfor %}
-
-            </tbody>
-
-        </table>
-
-        {% else %}
-
-        <p class="no-records">
-            No verification activity available yet.
-        </p>
-
-        {% endif %}
-
-        <a href="/history" class="view-history-link">
-            View All Records →
-        </a>
-
-    </div>
-
+<section class="content-section" id="verify">
+ <div class="verify-box">
+  <h2>Verify Your PDF Document</h2>
+  <p>Upload a PDF registered through SecureGov to check its integrity.</p>
+  <form method="POST" enctype="multipart/form-data">
+   <input type="file" name="pdf" accept=".pdf,application/pdf" required>
+   <button type="submit">🛡️ Verify Document</button>
+  </form>
+  {% if result %}
+  <div class="result {{ status }}">{{ result }}</div>
+  {% endif %}
+ </div>
 </section>
 
-<!-- Security Features -->
-<div class="container">
-
-    <section class="card">
-
-        <h2>Our Security Features</h2>
-
-        <div class="workflow-container">
-
-            <div class="workflow-step">
-                <h3>🔐</h3>
-                <h4>Document Integrity</h4>
-                <p>Detects unauthorized document modifications.</p>
-            </div>
-
-            <div class="workflow-step">
-                <h3>🛡️</h3>
-                <h4>Post-Quantum Security</h4>
-                <p>Demonstrates quantum-resistant cryptography.</p>
-            </div>
-
-            <div class="workflow-step">
-                <h3>✍️</h3>
-                <h4>Digital Verification</h4>
-                <p>Verifies document signatures using ML-DSA-65.</p>
-            </div>
-
-        </div>
-
-    </section>
-
-</div>
-
-<!-- Cryptographic Technologies -->
-<section class="crypto-section">
-
-    <h2>Advanced Security Technologies</h2>
-
-    <p class="crypto-subtitle">
-        SecureGov combines modern cryptographic algorithms
-        to demonstrate post-quantum document security.
-    </p>
-
-    <div class="crypto-container">
-
-        <div class="crypto-card">
-            <div class="crypto-icon">🔐</div>
-            <h3>ML-KEM-768</h3>
-            <span>Key Encapsulation</span>
-            <p>Demonstrates post-quantum secure key establishment.</p>
-        </div>
-
-        <div class="crypto-card">
-            <div class="crypto-icon">✍️</div>
-            <h3>ML-DSA-65</h3>
-            <span>Digital Signatures</span>
-            <p>Verifies digital signatures and detects document modifications.</p>
-        </div>
-
-        <div class="crypto-card">
-            <div class="crypto-icon">🛡️</div>
-            <h3>SHA3-256</h3>
-            <span>Cryptographic Hashing</span>
-            <p>Generates a unique cryptographic fingerprint of PDF documents.</p>
-        </div>
-
-        <div class="crypto-card">
-            <div class="crypto-icon">🔒</div>
-            <h3>AES-256-GCM</h3>
-            <span>Authenticated Encryption</span>
-            <p>Provides confidentiality and integrity in hybrid encryption.</p>
-        </div>
-
-        <div class="crypto-card">
-            <div class="crypto-icon">🔑</div>
-            <h3>X25519</h3>
-            <span>Key Exchange</span>
-            <p>Demonstrates classical key exchange in hybrid encryption.</p>
-        </div>
-
-    </div>
-
+<section class="content-section">
+ <h2>Recent Verification Activity</h2>
+ <div class="table-wrap">
+ <table>
+  <thead><tr><th>ID</th><th>Document</th><th>Result</th><th>Date</th></tr></thead>
+  <tbody>
+  {% for record in recent_records %}
+   <tr>
+    <td>{{ record.id }}</td>
+    <td>{{ record.filename }}</td>
+    <td>{{ record.result }}</td>
+    <td>{{ record.verified_at }}</td>
+   </tr>
+  {% else %}
+   <tr><td colspan="4">No verification activity yet.</td></tr>
+  {% endfor %}
+  </tbody>
+ </table>
+ </div>
 </section>
 
-<!-- Security Notice -->
-<section class="security-notice">
-
-    <h2>⚠️ Security & Verification Notice</h2>
-
-    <p>
-        SecureGov is an academic demonstration prototype.
-        It verifies PDF documents signed using this project's
-        own ML-DSA-65 private key. It does not provide official
-        government document verification or Aadhaar authentication.
-    </p>
-
+<section class="section" id="about">
+ <div class="section-heading">
+  <div class="icon">🔐</div>
+  <div><h2>Powered by Secure Technologies</h2><p>Core technologies used in the SecureGov prototype</p></div>
+ </div>
+ <div class="tech-grid">
+  <div class="tech"><h3>ML-DSA-65</h3><p>Post-quantum digital signatures</p></div>
+  <div class="tech"><h3>SHA3-256</h3><p>Cryptographic hashing</p></div>
+  <div class="tech"><h3>Python & Flask</h3><p>Backend web framework</p></div>
+  <div class="tech"><h3>SQLite</h3><p>Verification records</p></div>
+ </div>
+ <div class="notice">
+  <strong>Important Notice:</strong> SecureGov is an academic demonstration prototype.
+  It checks the integrity and signature of documents registered using this application's
+  own signing key. It does not connect to official government databases or independently
+  authenticate government-issued certificates.
+ </div>
 </section>
 
-<!-- About Section -->
-<section class="about-section" id="about">
-
-    <div class="about-content">
-
-        <span class="about-tag">ABOUT OUR PROJECT</span>
-
-        <h2>
-            Building Trust Through<br>
-            <span>Post-Quantum Security</span>
-        </h2>
-
-        <p class="about-intro">
-            SecureGov is an academic demonstration project
-            focused on strengthening digital document security
-            through modern cryptographic technologies.
-        </p>
-
-        <p>
-            The platform demonstrates how post-quantum digital
-            signatures and cryptographic hashing can help protect
-            the integrity and authenticity of digital documents.
-            Users can upload PDF files and verify whether they
-            match documents signed using this project's
-            cryptographic keys.
-        </p>
-
-        <div class="about-highlights">
-
-            <div class="about-item">
-                <h3>01</h3>
-                <h4>Document Integrity</h4>
-                <p>Detects unauthorized modifications in PDF files.</p>
-            </div>
-
-            <div class="about-item">
-                <h3>02</h3>
-                <h4>Post-Quantum Security</h4>
-                <p>Demonstrates modern quantum-resistant algorithms.</p>
-            </div>
-
-            <div class="about-item">
-                <h3>03</h3>
-                <h4>Digital Verification</h4>
-                <p>Validates digital signatures using ML-DSA-65.</p>
-            </div>
-
-        </div>
-
-        <div class="about-footer">
-            <strong>SecureGov</strong>
-            <span>Academic Demonstration Prototype</span>
-        </div>
-
-    </div>
-
+<section class="content-section">
+ <h2>System Architecture</h2>
+ <div class="architecture">
+  <span>PDF Upload</span><span>→</span>
+  <span>SHA3-256 Hash</span><span>→</span>
+  <span>ML-DSA-65 Signature</span><span>→</span>
+  <span>Database</span><span>→</span><span>Verification Result</span>
+ </div>
 </section>
 
-<!-- System Architecture -->
-<section class="architecture-section" id="architecture">
-
-    <h2>System Architecture</h2>
-
-    <p class="architecture-subtitle">
-        SecureGov follows a multi-layer post-quantum document
-        verification workflow.
-    </p>
-
-    <div class="architecture-flow">
-
-        <div class="architecture-box">
-            <h3>01. User</h3>
-            <p>Uploads a PDF document.</p>
-        </div>
-
-        <div class="architecture-arrow">↓</div>
-
-        <div class="architecture-box">
-            <h3>02. Flask Web Portal</h3>
-            <p>Receives and processes the document.</p>
-        </div>
-
-        <div class="architecture-arrow">↓</div>
-
-        <div class="architecture-box">
-            <h3>03. SHA3-256</h3>
-            <p>Generates a document hash.</p>
-        </div>
-
-        <div class="architecture-arrow">↓</div>
-
-        <div class="architecture-box">
-            <h3>04. ML-DSA-65</h3>
-            <p>Verifies the digital signature.</p>
-        </div>
-
-        <div class="architecture-arrow">↓</div>
-
-        <div class="architecture-box">
-            <h3>05. Verification Result</h3>
-            <p>Displays valid or invalid signature status.</p>
-        </div>
-
-    </div>
-
-</section>
-
-<!-- Footer -->
-<footer class="footer">
-
-    <p>© 2026 SecureGov | Post-Quantum E-Governance Security Project</p>
-
-    <p>Academic Demonstration Prototype</p>
-
+<footer>
+ <p>© 2026 SecureGov | Post-Quantum Secure Document Verification System</p>
+ <p style="margin-top:8px">Built with Python • Flask • ML-DSA-65 • SHA3-256</p>
 </footer>
 
 </body>
