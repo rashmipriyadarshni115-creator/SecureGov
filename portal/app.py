@@ -18,13 +18,14 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 SIGNATURE_FILE = PROJECT_DIR / "signing" / "certificate.sig"
 PUBLIC_KEY_FILE = PROJECT_DIR / "signing" / "public_key.bin"
 
+PRIVATE_KEY_B64 = os.environ.get("SIGNING_PRIVATE_KEY_B64", "").strip()
+
 PRIVATE_KEY_FILE = Path(
     os.environ.get(
         "SIGNING_PRIVATE_KEY_PATH",
         str(PROJECT_DIR / "signing" / "private_key.bin")
     )
 )
-print("SIGNING KEY CHECK:", PRIVATE_KEY_FILE, PRIVATE_KEY_FILE.is_file())
 
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
@@ -190,7 +191,7 @@ def register():
                 result = "Please upload a PDF file."
                 status = "warning"
 
-            elif not PRIVATE_KEY_FILE.is_file():
+            elif not PRIVATE_KEY_B64 and not PRIVATE_KEY_FILE.is_file():
                 result = "Signing key is not available."
                 status = "warning"
 
@@ -212,11 +213,11 @@ def register():
                         pdf_hash = hashlib.sha3_256(pdf_data).digest()
 
                         # Read private key
-                        if PRIVATE_KEY_FILE.suffix == ".txt":
+                        if PRIVATE_KEY_B64:
+                            private_key = base64.b64decode(PRIVATE_KEY_B64, validate=True)
+                        elif PRIVATE_KEY_FILE.suffix == ".txt":
                             private_key = base64.b64decode(
-                                PRIVATE_KEY_FILE.read_text(
-                                    encoding="ascii"
-                                ).strip()
+                                PRIVATE_KEY_FILE.read_text(encoding="ascii").strip()
                             )
                         else:
                             private_key = PRIVATE_KEY_FILE.read_bytes()
