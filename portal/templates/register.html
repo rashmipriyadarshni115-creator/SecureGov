@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Document Registration | SecureGov</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <section class="card">
+
+        <h1>Document Registration</h1>
+
+        <p>
+            Register and digitally sign a PDF using
+            ML-DSA-65 post-quantum cryptography.
+        </p>
+
+        {% if result %}
+            <div class="result {{ status }}">
+                {{ result }}
+            </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label>Admin Password</label>
+
+            <input
+                type="password"
+                name="admin_password"
+                placeholder="Enter admin password"
+                required
+            >
+
+            <br><br>
+
+            <label>Select PDF Document</label>
+
+            <input
+                type="file"
+                name="pdf"
+                accept=".pdf,application/pdf"
+                required
+            >
+
+            <br><br>
+
+            <button type="submit">
+                Register & Sign Document
+            </button>
+
+        </form>
+
+        <br>
+
+        <a href="/">Back to Home</a>
+
+    </section>
+
+</body>
+</html>
