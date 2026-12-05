@@ -24,6 +24,7 @@ PRIVATE_KEY_FILE = Path(
         str(PROJECT_DIR / "signing" / "private_key.bin")
     )
 )
+print("SIGNING KEY CHECK:", PRIVATE_KEY_FILE, PRIVATE_KEY_FILE.is_file())
 
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
